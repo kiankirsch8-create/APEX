@@ -1,0 +1,238 @@
+{
+ "idea": "R038",
+ "strategy": "r038d_low_impact_decile@M15",
+ "period": "build",
+ "verdict": "fail",
+ "checks": {
+  "trades>=200": true,
+  "edge_t>=3.9": false,
+  "net>=+0.30": true,
+  "pos_quarters>=60%": false,
+  "worst_dd<=6%": true,
+  "edge+ in >=3/4 years": true
+ },
+ "metrics": {
+  "trades": 262,
+  "edge_pips": 2.439,
+  "edge_t": 2.06,
+  "net_pips": 1.372,
+  "win_rate": 0.538,
+  "pos_quarters": 0.588,
+  "worst_dd": 0.0017,
+  "sum_return": 0.003,
+  "costs_pips": 1.067,
+  "financing_pips": 0.011,
+  "by_year": {
+   "2018": {
+    "trades": 124,
+    "edge_pips": 2.542,
+    "edge_t": 1.6,
+    "net_pips": 1.506,
+    "win_rate": 0.573
+   },
+   "2019": {
+    "trades": 18,
+    "edge_pips": 1.476,
+    "edge_t": 0.31,
+    "net_pips": 0.42,
+    "win_rate": 0.389
+   },
+   "2020": {
+    "trades": 98,
+    "edge_pips": 2.782,
+    "edge_t": 1.31,
+    "net_pips": 1.685,
+    "win_rate": 0.541
+   },
+   "2021": {
+    "trades": 22,
+    "edge_pips": 1.112,
+    "edge_t": 0.26,
+    "net_pips": 0.0,
+    "win_rate": 0.455
+   }
+  },
+  "by_session": {
+   "asia 22-07": {
+    "trades": 57,
+    "edge_pips": 1.279,
+    "edge_t": 0.77,
+    "net_pips": 0.228,
+    "win_rate": 0.561
+   },
+   "london 07-12": {
+    "trades": 101,
+    "edge_pips": 2.685,
+    "edge_t": 1.54,
+    "net_pips": 1.652,
+    "win_rate": 0.525
+   },
+   "ny 16-22": {
+    "trades": 41,
+    "edge_pips": 1.589,
+    "edge_t": 0.46,
+    "net_pips": 0.376,
+    "win_rate": 0.512
+   },
+   "overlap 12-16": {
+    "trades": 63,
+    "edge_pips": 3.644,
+    "edge_t": 1.19,
+    "net_pips": 2.606,
+    "win_rate": 0.556
+   }
+  },
+  "by_side": {
+   "long": {
+    "trades": 120,
+    "edge_pips": 0.862,
+    "edge_t": 0.47,
+    "net_pips": -0.216,
+    "win_rate": 0.492
+   },
+   "short": {
+    "trades": 142,
+    "edge_pips": 3.771,
+    "edge_t": 2.43,
+    "net_pips": 2.714,
+    "win_rate": 0.577
+   }
+  }
+ },
+ "params": {
+  "timeframe_minutes": 15,
+  "vol_min_pips": 5.4,
+  "vol_bars": 96,
+  "period": 20,
+  "num_std": 2.0,
+  "hold_min": 120,
+  "lots": 0.1,
+  "max_spread_points": 20.0,
+  "illiq_hi": 1.91,
+  "illiq_lo": 0.29,
+  "illiq_bars": 96
+ },
+ "source_sha": "258c1d7f120b5685",
+ "note": "eval 4, chosen after evals 1-3: dose-response of the R038b control, bottom decile norm <= 0.29; predicted >= +2.15 if real",
+ "quarters": {
+  "2018Q1": {
+   "net_return": 0.00145725,
+   "trade_count": 35,
+   "win_rate": 0.68571429,
+   "max_drawdown": 0.00056456,
+   "profit_factor": 2.22508182
+  },
+  "2018Q2": {
+   "net_return": -0.00013977,
+   "trade_count": 48,
+   "win_rate": 0.54166667,
+   "max_drawdown": 0.00120862,
+   "profit_factor": 0.95330432
+  },
+  "2018Q3a": {
+   "net_return": 0.00012639,
+   "trade_count": 5,
+   "win_rate": 0.6,
+   "max_drawdown": 0.00021645,
+   "profit_factor": 1.52992126
+  },
+  "2018Q3b": {
+   "net_return": -3.559e-05,
+   "trade_count": 9,
+   "win_rate": 0.55555556,
+   "max_drawdown": 0.00060314,
+   "profit_factor": 0.94890564
+  },
+  "2018Q4": {
+   "net_return": 0.00010316,
+   "trade_count": 27,
+   "win_rate": 0.48148148,
+   "max_drawdown": 0.00066383,
+   "profit_factor": 1.07340866
+  },
+  "2019Q1": {
+   "net_return": -0.00029987,
+   "trade_count": 10,
+   "win_rate": 0.4,
+   "max_drawdown": 0.00054446,
+   "profit_factor": 0.45625829
+  },
+  "2019Q2": {
+   "net_return": 6.156e-05,
+   "trade_count": 5,
+   "win_rate": 0.4,
+   "max_drawdown": 0.00035827,
+   "profit_factor": 1.18728855
+  },
+  "2019Q3": {
+   "net_return": 0.00043496,
+   "trade_count": 2,
+   "win_rate": 0.5,
+   "max_drawdown": 0.00039512,
+   "profit_factor": 7.55751308
+  },
+  "2019Q4": {
+   "net_return": -0.00011642,
+   "trade_count": 1,
+   "win_rate": 0.0,
+   "max_drawdown": 0.00018123,
+   "profit_factor": 0.0
+  },
+  "2020Q1": {
+   "net_return": -0.00096105,
+   "trade_count": 23,
+   "win_rate": 0.34782609,
+   "max_drawdown": 0.00170233,
+   "profit_factor": 0.71523576
+  },
+  "2020Q2": {
+   "net_return": 0.00110385,
+   "trade_count": 27,
+   "win_rate": 0.62962963,
+   "max_drawdown": 0.00057999,
+   "profit_factor": 2.03068751
+  },
+  "2020Q3": {
+   "net_return": 0.0004326,
+   "trade_count": 34,
+   "win_rate": 0.61764706,
+   "max_drawdown": 0.00046107,
+   "profit_factor": 1.27201763
+  },
+  "2020Q4": {
+   "net_return": 0.00081093,
+   "trade_count": 14,
+   "win_rate": 0.5,
+   "max_drawdown": 0.00041586,
+   "profit_factor": 2.45507212
+  },
+  "2021Q1": {
+   "net_return": 5.13e-06,
+   "trade_count": 11,
+   "win_rate": 0.45454545,
+   "max_drawdown": 0.00039698,
+   "profit_factor": 1.00746176
+  },
+  "2021Q2": {
+   "net_return": -0.00034412,
+   "trade_count": 4,
+   "win_rate": 0.5,
+   "max_drawdown": 0.0007522,
+   "profit_factor": 0.30480208
+  },
+  "2021Q3": {
+   "net_return": -0.00014178,
+   "trade_count": 3,
+   "win_rate": 0.0,
+   "max_drawdown": 0.00020766,
+   "profit_factor": 0.0
+  },
+  "2021Q4": {
+   "net_return": 0.00050511,
+   "trade_count": 4,
+   "win_rate": 0.75,
+   "max_drawdown": 0.00019395,
+   "profit_factor": 5.76055743
+  }
+ }
+}
