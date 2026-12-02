@@ -133,6 +133,7 @@ var ICON={
 function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICON[n]+'</svg>'}
 var PAGES=[['dashboard','Dashboard'],['calendar','Calendar'],['reports','Reports'],['trades','Trades'],['journal','Journal'],['compare','Compare'],['notes','Decisions']];
 var T=[],SIDS=[],META={};
+var PARKED={b12A_V8_value_migration:1,b12A_V7_IVB_pullback:1,b12A_V7_IVB_no_filter:1,b12A_V7_IVB:1,b12A_V2:1,b12C_V3:1,CREAMER_1_reversal:1,CREAMER_1_reversal_loose__any_opposite_delta_:1,CREAMER_1_reversal_loosest____no_VA___POC_rule_:1,TRULLAS_1_5m_bars__38_2__:1,TRULLAS_1_5m_bars__61_8__:1};
 document.documentElement.setAttribute('data-mode',ls('apexMode')||'dark');
 var S={sid:null,page:'dashboard',unit:'R',range:'all',from:'',to:'',tab:'days',week:null,month:null,sort:{k:'ent',d:-1},q:'',jn:25,open:null};
 function $(s,e){return (e||document).querySelector(s)}
@@ -437,8 +438,8 @@ function pMFields(){var C1=['session_day, weekday, block, overlap tag, start/end
 /* ---------- shell ---------- */
 function rail(){
  var q=S.q.toLowerCase(),fams={};
- SIDS.forEach(function(id){var m=META[id];if(q&&(m.label+m.fam).toLowerCase().indexOf(q)<0)return;(fams[m.fam]=fams[m.fam]||[]).push(id)});
- var list=Object.keys(fams).map(function(f){return '<div class="fam">'+esc(f)+'</div>'+fams[f].map(function(id){var m=META[id],s=m.s;return '<button class="st'+(id===S.sid?' on':'')+'" data-sid="'+esc(id)+'"><b title="'+esc(m.label)+'">'+esc(m.label)+'</b><small>'+s.n+' trades · '+Math.round(s.wr*100)+'% win</small><span class="r num '+cls(s.totR)+'">'+fR(s.totR,1)+'</span></button>'}).join('')}).join('');
+ SIDS.forEach(function(id){var m=META[id];if(q&&(m.label+m.fam).toLowerCase().indexOf(q)<0)return;(fams[PARKED[id]?'PARKED (kept on the side)':m.fam]=fams[PARKED[id]?'PARKED (kept on the side)':m.fam]||[]).push(id)});
+ var list=Object.keys(fams).sort(function(a,b){return (a[0]==='P'&&a.indexOf('PARKED')===0)-(b.indexOf('PARKED')===0)}).map(function(f){return '<div class="fam">'+esc(f)+'</div>'+fams[f].map(function(id){var m=META[id],s=m.s;return '<button class="st'+(id===S.sid?' on':'')+'" data-sid="'+esc(id)+'"><b title="'+esc(m.label)+'">'+esc(m.label)+'</b><small>'+s.n+' trades · '+Math.round(s.wr*100)+'% win</small><span class="r num '+cls(s.totR)+'">'+fR(s.totR,1)+'</span></button>'}).join('')}).join('');
  return '<aside class="rail"><div class="brand"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="var(--accent)" stroke-width="2.5"/><path d="M9 17l5 5 9-11" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>APEX Journal</div>'+
  '<nav class="nav" aria-label="Pages">'+PAGES.map(function(p){return '<button data-page="'+p[0]+'" class="'+(S.page===p[0]?'on':'')+'">'+ic(p[0]==='notes'?'notes':p[0])+p[1]+'</button>'}).join('')+'</nav>'+
  '<h4>Market analysis</h4><nav class="nav" aria-label="Market analysis">'+MPAGES.map(function(p){return '<button data-page="'+p[0]+'" class="'+(S.page===p[0]?'on':'')+'">'+ic('reports')+p[1]+'</button>'}).join('')+'</nav>'+
