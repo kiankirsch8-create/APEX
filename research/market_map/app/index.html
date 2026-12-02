@@ -131,7 +131,7 @@ var ICON={
  reports:'<path d="M5 20V10M12 20V4M19 20v-7"/>',trades:'<path d="M4 18l5-6 4 3 7-9"/>',journal:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',
  compare:'<path d="M4 6h16M4 12h10M4 18h6"/>',notes:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6"/>'};
 function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICON[n]+'</svg>'}
-var PAGES=[['dashboard','Dashboard'],['calendar','Calendar'],['reports','Reports'],['trades','Trades'],['journal','Journal'],['compare','Compare'],['notes','Decisions']];
+var PAGES=[['dashboard','Dashboard'],['combined','All combined'],['calendar','Calendar'],['reports','Reports'],['trades','Trades'],['journal','Journal'],['compare','Compare'],['notes','Decisions']];
 var T=[],SIDS=[],META={};
 var PARKED={b12A_V8_value_migration:1,b12A_V7_IVB_pullback:1,b12A_V7_IVB_no_filter:1,CREAMER_1_continuation:1,WILLIAMS_1_blastoff:1,WILLIAMS_1_close_open__down_close_:1,WILLIAMS_1_close_open__up_close__control_:1,WILLIAMS_1_control__buy_every_open:1,WILLIAMS_1_day_of_week__Mon_Tue_Thu_:1,WILLIAMS_1_expansion_hold_to_close:1};
 document.documentElement.setAttribute('data-mode',ls('apexMode')||'dark');
@@ -264,6 +264,7 @@ function pDash(){
  var mm=months(tr);
  var eq=curve('eq',s.cumR,s.tr.map(function(t){return t.day}),{yf:function(v){return v.toFixed(1)+'R'}});
  return head(meta.label,esc(meta.fam)+' · '+esc(meta.per)+' · '+s.n+' trades · '+nice(s.first).slice(4)+' to '+nice(s.last).slice(4),controls())+
+ '<button class="card btn" data-page="combined" style="width:100%;text-align:left;cursor:pointer"><b>All strategies combined, both blocks →</b><div class="small">Dev (Dec 2024 – May 2025) vs Jun 2025 →, with a result for every strategy</div></button>'+
  '<div class="card"><h3><span>Week of '+esc(wkTitle)+'</span><span class="ctrl"><button class="theme" data-wk="-7" aria-label="Previous week">‹</button><button class="theme" data-wk="latest">Latest</button><button class="theme" data-wk="7" aria-label="Next week">›</button></span></h3><div class="week">'+wk+'</div></div>'+
  '<div class="card"><h3>Equity curve <small>cumulative R, trade by trade · red shading = drawdown from peak · max drawdown '+s.dd.toFixed(2)+'R</small></h3><div style="position:relative">'+eq+'</div></div>'+
  '<div class="grid g-kpi">'+
@@ -435,18 +436,41 @@ function pMFields(){var C1=['session_day, weekday, block, overlap tag, start/end
  return mHead('Field rules','What each table holds, and what may be used as a filter')+'<div class="grid g2"><div class="card"><h3>Context <small>known at block start, may filter entries</small></h3>'+li(C1)+'</div><div class="card"><h3>Outcomes <small>known only afterwards, labels only</small></h3>'+li(O1)+'</div></div>'+
  '<div class="grid g2"><div class="card"><h3>Pattern events table</h3><p style="margin:0">One row per event: type, direction, time, price, gap zone and fill time, plus forward moves, MFE/MAE and a same-block baseline. Timed when the pattern completes.</p></div><div class="card"><h3>Strategy trade join</h3><p style="margin:0">Every strategy trade with a snapshot computed from bars strictly before the entry minute, plus the key to its block. This feeds the Market Behavior tab in Reports.</p></div></div>'+
  '<div class="note">Version tags (schema, data, code) are stored on every row, and a test changes 25 random blocks after their start to confirm no context field moves. Result: 0 changed fields.</div>'}
+
+/* ---------- all strategies combined over both blocks ---------- */
+var DEVEND='2025-05-31';
+function cstat(a){var n=a.length;if(!n)return null;var v=a.map(V),sum=v.reduce(function(x,y){return x+y},0),m=sum/n,sd=Math.sqrt(v.reduce(function(x,y){return x+(y-m)*(y-m)},0)/Math.max(1,n-1)),gw=0,gl=0,w=0,c=0,pk=0,dd=0;
+ sortT(a).forEach(function(t){var x=V(t);if(x>0)gw+=x;else gl-=x;if(t.R>=0.05)w++;c+=x;if(c>pk)pk=c;if(c-pk<dd)dd=c-pk});
+ return {n:n,sum:sum,m:m,t:sd>0?m/(sd/Math.sqrt(n)):NaN,wr:w/n,pf:gl>0?gw/gl:Infinity,dd:dd}}
+function pCombined(){var inc=!!S.cpk,tr=T.filter(function(t){return inc||!PARKED[t.sid]});
+ var dev=tr.filter(function(t){return t.day<=DEVEND}),con=tr.filter(function(t){return t.day>DEVEND});
+ var ctl='<div class="seg" role="group" aria-label="Unit"><button data-u="R" class="'+(S.unit==='R'?'on':'')+'">R</button><button data-u="$" class="'+(S.unit==='$'?'on':'')+'">$ (1 NQ)</button></div><div class="seg" role="group" aria-label="Parked"><button data-cpk="0" class="'+(inc?'':'on')+'">Active only</button><button data-cpk="1" class="'+(inc?'on':'')+'">Include parked</button></div>';
+ function kp(title,sub,a){var c=cstat(a);if(!c)return '<div class="card kpi"><div class="k">'+title+'</div><div class="v num mut">–</div></div>';
+  return '<div class="card"><h3>'+title+' <small>'+sub+'</small></h3><div class="stats" style="grid-template-columns:1fr"><div><span>Trades</span><span class="num">'+c.n+'</span></div><div><span>Total</span><span class="num '+cls(c.sum)+'">'+fV(c.sum)+'</span></div><div><span>Avg per trade</span><span class="num '+cls(c.m)+'">'+(S.unit==='R'?fR(c.m):fU(c.m))+'</span></div><div><span>Win rate</span><span class="num">'+Math.round(c.wr*100)+'%</span></div><div><span>Profit factor</span><span class="num">'+(isFinite(c.pf)?c.pf.toFixed(2):'∞')+'</span></div><div><span>t-stat</span><span class="num">'+sp(c.t)+'</span></div><div><span>Max drawdown</span><span class="num neg">'+fV(c.dd)+'</span></div></div></div>'}
+ var st=sortT(tr),cum=[],run=0;st.forEach(function(t){run+=V(t);cum.push(run)});
+ var eq=curve('ceq',cum,st.map(function(t){return t.day}),{yf:function(v){return S.unit==='R'?v.toFixed(0)+'R':fU(v)}});
+ var rows=SIDS.filter(function(id){return inc||!PARKED[id]}).map(function(id){var a=dev.filter(function(t){return t.sid===id}),b=con.filter(function(t){return t.sid===id}),x=cstat(a),y=cstat(b),z=cstat(a.concat(b));
+  var ag=x&&y?((x.sum>0&&y.sum>0)?'<span class="pill g">both +</span>':(x.sum<0&&y.sum<0)?'<span class="pill r">both −</span>':'<span class="pill w">flips</span>'):'<span class="pill n">one block</span>';
+  return {id:id,x:x,y:y,z:z,ag:ag,k:z?z.sum:0}}).sort(function(a,b){return b.k-a.k});
+ var cell=function(c){return c?'<td class="r num">'+c.n+'</td><td class="r num '+cls(c.sum)+'">'+fV(c.sum)+'</td>':'<td class="r mut">–</td><td class="r mut">–</td>'};
+ var tb=rows.map(function(r){return '<tr class="click" data-sid="'+esc(r.id)+'"><td>'+esc(META[r.id].label)+(PARKED[r.id]?' <span class="pill n">parked</span>':'')+'</td>'+cell(r.x)+cell(r.y)+cell(r.z)+'<td>'+r.ag+'</td></tr>'}).join('');
+ return head('All strategies combined','Dev block Dec 2024 – May 2025 and confirmation block Jun 2025 →, '+(inc?'including parked':'active strategies only'),ctl)+
+ '<div class="grid g3">'+kp('Both blocks','Dec 2024 – Jun 2026',tr)+kp('Dev block','Dec 2024 – May 2025',dev)+kp('Jun 2025 →','confirmation block',con)+'</div>'+
+ '<div class="card"><h3>Combined equity curve <small>all trades in time order, '+(S.unit==='R'?'cumulative R':'cumulative $ at 1 NQ')+'</small></h3><div style="position:relative">'+eq+'</div></div>'+
+ '<div class="card"><h3>By strategy and block</h3><div class="tw"><table style="min-width:760px"><thead><tr><th>Strategy</th><th class="r">Dev n</th><th class="r">Dev</th><th class="r">Jun25→ n</th><th class="r">Jun25→</th><th class="r">Trades</th><th class="r">Total</th><th>Both blocks</th></tr></thead><tbody>'+tb+'</tbody></table></div></div>'+
+ '<div class="note">Variants of one idea (for example the three TRULLAS targets or the V1 rule sets) often take the same trade, so this sum counts some trades more than once. It shows how the whole library behaves, not what one account would earn. Strategies that exist in only one block show "–" in the other. Backtests, not live results.</div>'}
 /* ---------- shell ---------- */
 function rail(){
  var q=S.q.toLowerCase(),fams={};
  SIDS.forEach(function(id){var m=META[id];if(q&&(m.label+m.fam).toLowerCase().indexOf(q)<0)return;(fams[PARKED[id]?'PARKED (kept on the side)':m.fam]=fams[PARKED[id]?'PARKED (kept on the side)':m.fam]||[]).push(id)});
  var list=Object.keys(fams).sort(function(a,b){return (a[0]==='P'&&a.indexOf('PARKED')===0)-(b.indexOf('PARKED')===0)}).map(function(f){return '<div class="fam">'+esc(f)+'</div>'+fams[f].map(function(id){var m=META[id],s=m.s;return '<button class="st'+(id===S.sid?' on':'')+'" data-sid="'+esc(id)+'"><b title="'+esc(m.label)+'">'+esc(m.label)+'</b><small>'+s.n+' trades · '+Math.round(s.wr*100)+'% win</small><span class="r num '+cls(s.totR)+'">'+fR(s.totR,1)+'</span></button>'}).join('')}).join('');
  return '<aside class="rail"><div class="brand"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="var(--accent)" stroke-width="2.5"/><path d="M9 17l5 5 9-11" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>APEX Journal</div>'+
- '<nav class="nav" aria-label="Pages">'+PAGES.map(function(p){return '<button data-page="'+p[0]+'" class="'+(S.page===p[0]?'on':'')+'">'+ic(p[0]==='notes'?'notes':p[0])+p[1]+'</button>'}).join('')+'</nav>'+
+ '<nav class="nav" aria-label="Pages">'+PAGES.map(function(p){return '<button data-page="'+p[0]+'" class="'+(S.page===p[0]?'on':'')+'">'+ic(p[0]==='notes'?'notes':p[0]==='combined'?'compare':p[0])+p[1]+'</button>'}).join('')+'</nav>'+
  '<h4>Market analysis</h4><nav class="nav" aria-label="Market analysis">'+MPAGES.map(function(p){return '<button data-page="'+p[0]+'" class="'+(S.page===p[0]?'on':'')+'">'+ic('reports')+p[1]+'</button>'}).join('')+'</nav>'+
  '<h4>Strategies</h4><input class="search" id="q" type="search" placeholder="Search strategies" value="'+esc(S.q)+'" aria-label="Search strategies"><div class="strats">'+(list||'<div class="small">No match.</div>')+'</div><button class="theme" id="theme">Light / dark</button></aside>'}
 function render(){
  CURVES={};var mp={'m-overview':pMOverview,'m-blocks':pMBlocks,'m-days':pMDays,'m-events':pMEvents,'m-patterns':pMPatterns,'m-fields':pMFields};var page;
- if(isM(S.page)){if(!MK){loadMk();page=function(){return head('Market analysis',MKERR?'Could not load the market data ('+esc(MKERR)+'). Reload the page.':'Loading market map…','')}}else page=mp[S.page]}else page={dashboard:pDash,calendar:pCal,reports:pReports,trades:pTrades,journal:pJournal,compare:pCompare,notes:pNotes}[S.page];
+ if(isM(S.page)){if(!MK){loadMk();page=function(){return head('Market analysis',MKERR?'Could not load the market data ('+esc(MKERR)+'). Reload the page.':'Loading market map…','')}}else page=mp[S.page]}else page={dashboard:pDash,calendar:pCal,reports:pReports,trades:pTrades,journal:pJournal,compare:pCompare,notes:pNotes,combined:pCombined}[S.page];
  var keep=document.activeElement&&document.activeElement.id,pos=keep&&document.activeElement.selectionStart;
  $('#app').innerHTML=rail()+'<main>'+page()+'<div class="small">'+(isM(S.page)?'Market map batch 1 (Dec 2024 – May 2025), built from Databento NQ trade ticks. Description only, no strategy test.':'Backtests on Databento NQ trade ticks, not live results. $ = 1 NQ contract as saved by each backtest. MAE/MFE measured from 1-minute bars between entry and exit.')+'</div></main>'+(S.day&&MK?dayDrawer():drawer());
  if(keep==='q'){var e=$('#q');e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}
@@ -454,8 +478,9 @@ function render(){
 }
 function go(p){S.page=p;render();window.scrollTo(0,0)}
 document.addEventListener('click',function(e){
- var t=e.target.closest('[data-page],[data-day],[data-dsort],#closeDay,[data-sid],[data-u],[data-r],[data-tab],[data-sort],[data-open],[data-pick],[data-wk],[data-mo],[data-jump],#more,#closeD,#adddec,#theme');if(!t)return;
+ var t=e.target.closest('[data-page],[data-cpk],[data-day],[data-dsort],#closeDay,[data-sid],[data-u],[data-r],[data-tab],[data-sort],[data-open],[data-pick],[data-wk],[data-mo],[data-jump],#more,#closeD,#adddec,#theme');if(!t)return;
  if(t.dataset.page){S.day=null;return go(t.dataset.page)}
+ if(t.dataset.cpk!=null){S.cpk=t.dataset.cpk==='1';return render()}
  if(t.dataset.day){S.day=t.dataset.day;return render()}
  if(t.id==='closeDay'){S.day=null;return render()}
  if(t.dataset.dsort){var kk=t.dataset.dsort;DSORT=DSORT.k===kk?{k:kk,d:-DSORT.d}:{k:kk,d:-1};return render()}

@@ -27,7 +27,7 @@ ctx = C.set_index(["session_day", "block"])[["rth_gap_adr", "event_in_block", "e
 out = O.set_index(["session_day", "block"])[["range_vs_median", "day_range_adr", "day_net_pts"]]
 J = J.join(ctx, on=["session_day", "block"]).join(out, on=["session_day", "block"])
 
-SETN = {"A": "", "B": " (effort triggers)", "C": "", "E": " (40-tick range bars)", "F": " (all his rules)"}
+SETN = {"A": " (baseline)", "B": " (effort triggers)", "C": " (profile bias)", "E": " (40-tick range bars)", "F": " (all his rules)"}
 def meta(sid):
     s = sid
     if re.match(r"b12[A-F]_", s):
