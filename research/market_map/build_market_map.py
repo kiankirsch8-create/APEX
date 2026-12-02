@@ -10,7 +10,7 @@ import sys, glob, os, hashlib, subprocess, warnings
 import numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
 
-REPO = "/home/claude/APEX/"; D = REPO + "scalping_data/"; OUT = D + "market_map/"
+REPO = "/home/claude/APEX/"; D = REPO + "scalping_data/"; OUT = D + (sys.argv[3] if len(sys.argv) > 3 else "market_map") + "/"
 M0, M1 = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else ("2024-12", "2025-05")
 MONTHS = [m.strftime("%Y-%m") for m in pd.period_range(M0, M1, freq="M")]
 SCHEMA = "mm-v3"
@@ -317,6 +317,8 @@ for f in sorted(glob.glob(D + "batch_pros/*.csv")):
     st = os.path.basename(f)[:-4]
     if st.startswith("summary"): continue
     add_file(f, st)
+for f in sorted(glob.glob(D + "batch12/A_V*.csv")) + [D + "batch12/C_V3.csv"]:
+    add_file(f, "b12" + os.path.basename(f)[:-4], ns=True)
 for f in sorted(glob.glob(D + "batch_g4_ext/V*.csv")):
     add_file(f, os.path.basename(f)[:-4], ns=True)
 TR = pd.concat(trades, ignore_index=True)
