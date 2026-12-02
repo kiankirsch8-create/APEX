@@ -27,15 +27,17 @@ ctx = C.set_index(["session_day", "block"])[["rth_gap_adr", "event_in_block", "e
 out = O.set_index(["session_day", "block"])[["range_vs_median", "day_range_adr", "day_net_pts"]]
 J = J.join(ctx, on=["session_day", "block"]).join(out, on=["session_day", "block"])
 
+SETN = {"A": "", "B": " (effort triggers)", "C": "", "E": " (40-tick range bars)", "F": " (all his rules)"}
 def meta(sid):
     s = sid
-    if s.startswith("b12A_") or s.startswith("b12C_"):
-        fam = "VALENTINI"; core = s[5:]; per = "Jun 2025 – Jun 2026 (batch 12, baseline set)"
-    elif re.match(r"V\d", s): fam = "VALENTINI"; core = s; per = "Dec 2024 – mid May 2025 (G4 extension)"
+    if re.match(r"b12[A-F]_", s):
+        fam = "VALENTINI"; core = s[5:]; per = "Dec 2024 – Jun 2026 (both blocks)"
+        label = core.replace("___", " + ").replace("__", " ").replace("_", " ").strip() + SETN[s[3]]
+        return fam, label, per
+    if re.match(r"V\d", s): fam = "VALENTINI"; core = s; per = "Dec 2024 – mid May 2025 (G4 extension)"
     else:
         fam = s.split("_")[0]; core = s; per = "Dec 2024 – Jun 2026 (pros batch)"
     label = core.replace("___", " + ").replace("__", " ").replace("_", " ").strip()
-    if s.startswith("b12"): label += " (batch 12)"
     return fam, label, per
 rows = []
 for r in J.itertuples():

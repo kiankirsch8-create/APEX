@@ -317,11 +317,16 @@ for f in sorted(glob.glob(D + "batch_pros/*.csv")):
     st = os.path.basename(f)[:-4]
     if st.startswith("summary"): continue
     add_file(f, st)
-for f in sorted(glob.glob(D + "batch12/A_V*.csv")) + [D + "batch12/C_V3.csv"]:
-    add_file(f, "b12" + os.path.basename(f)[:-4], ns=True)
-for f in sorted(glob.glob(D + "batch_g4_ext/V*.csv")):
-    add_file(f, os.path.basename(f)[:-4], ns=True)
+# Valentini: same rule sets over BOTH blocks (batch12_dev = Dec24-May25, batch12 = Jun25-Jun26) under one strategy id.
+# Sets: A baseline (all models), B effort triggers V1, E 40-tick range bars V1/V4, F all his rules V1/V4. Replaces the older G4-extension files (same trades as the dev block of set F / E).
+VAL = ["A_V*.csv", "B_V1.csv", "E_V1.csv", "E_V4.csv", "F_V1.csv", "F_V4.csv"]
+for pat in VAL:
+    for fd in ("batch12_dev", "batch12"):
+        for f in sorted(glob.glob(D + fd + "/" + pat)):
+            add_file(f, "b12" + os.path.basename(f)[:-4], ns=True)
+add_file(D + "batch12/C_V3.csv", "b12C_V3", ns=True)
 TR = pd.concat(trades, ignore_index=True)
+TR["n"] = TR.groupby("strategy_id").cumcount()
 snaps = []
 for _, r in TR.iterrows():
     day = r.session; e = r.entry_t.floor("min")
