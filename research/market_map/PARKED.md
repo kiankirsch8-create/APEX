@@ -7,7 +7,7 @@ Parked variants can return later (new data, new hypothesis). Data stays in trade
 - b12A_V7_IVB_pullback (n=88, -$9.5k, t -2.5)
 - b12A_V7_IVB_no_filter (n=126, -$7.1k, t -1.6)
 
-## Too few trades (n < 30) - cannot judge
+## Too few trades (n < 30) - cannot judge (NOT parked since 2026-12-02: back in the journal list, flagged too small)
 - TRULLAS_1_5m_bars 38.2 / 61.8 (n=16 each), CREAMER_1_reversal (n=2), CREAMER_1_reversal_loose (n=4), CREAMER_1_reversal_loosest (n=17), b12A_V7_IVB (n=21), b12A_V2 (n=19), b12C_V3 (n=1)
 
 ## Controls (kept as baselines, not candidates)
