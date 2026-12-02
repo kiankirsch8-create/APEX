@@ -9,10 +9,11 @@
   --gain:#2f9e63; --gain-soft:#dff3e8; --loss:#d4503f; --loss-soft:#fbe4e0; --flat:#98a2b0; --accent:#2f9e63; --warn:#c98a1a;
   --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+@media (prefers-color-scheme: dark){:root:not([data-mode]):not([data-theme="light"]){
   --bg:#0e141c; --card:#171f2b; --ink:#e6ebf2; --muted:#93a0b2; --line:#263142; --soft:#1d2736; --active:#243044;
   --gain:#46c07f; --gain-soft:#173a2b; --loss:#ef6b59; --loss-soft:#3d211e; --flat:#6f7c8e; --accent:#46c07f; --warn:#e0a63a; color-scheme:dark}}
-:root[data-theme="dark"]{
+:root[data-mode="light"]{color-scheme:light;--bg:#eef1f5; --card:#ffffff; --ink:#1b2430; --muted:#6a7584; --line:#e2e7ed; --soft:#f4f6f9; --active:#e8edf3;--gain:#2f9e63; --gain-soft:#dff3e8; --loss:#d4503f; --loss-soft:#fbe4e0; --flat:#98a2b0; --accent:#2f9e63; --warn:#c98a1a}
+:root[data-mode="dark"],:root[data-theme="dark"]{
   --bg:#0e141c; --card:#171f2b; --ink:#e6ebf2; --muted:#93a0b2; --line:#263142; --soft:#1d2736; --active:#243044;
   --gain:#46c07f; --gain-soft:#173a2b; --loss:#ef6b59; --loss-soft:#3d211e; --flat:#6f7c8e; --accent:#46c07f; --warn:#e0a63a; color-scheme:dark}
 *{box-sizing:border-box}
@@ -132,6 +133,7 @@ var ICON={
 function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICON[n]+'</svg>'}
 var PAGES=[['dashboard','Dashboard'],['calendar','Calendar'],['reports','Reports'],['trades','Trades'],['journal','Journal'],['compare','Compare'],['notes','Decisions']];
 var T=[],SIDS=[],META={};
+document.documentElement.setAttribute('data-mode',ls('apexMode')||'dark');
 var S={sid:null,page:'dashboard',unit:'R',range:'all',from:'',to:'',tab:'days',week:null,month:null,sort:{k:'ent',d:-1},q:'',jn:25,open:null};
 function $(s,e){return (e||document).querySelector(s)}
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -185,7 +187,7 @@ function months(tr){var m={};tr.forEach(function(t){var k=t.day.slice(0,7);m[k]=
 /* ---------- data helpers ---------- */
 function allOf(sid){return T.filter(function(t){return t.sid===sid})}
 function cur(){var tr=allOf(S.sid);if(!tr.length)return tr;var last=sortT(tr).slice(-1)[0].day,a=S.from,b=S.to;
- if(S.range==='6m')a=addDays(last,-182);else if(S.range==='3m')a=addDays(last,-91);
+ if(S.range==='dev'){a='2024-12-02';b='2025-05-30'}else if(S.range==='conf'){a='2025-06-01'}else if(S.range==='6m')a=addDays(last,-182);else if(S.range==='3m')a=addDays(last,-91);
  return tr.filter(function(t){return (!a||t.day>=a)&&(!b||t.day<=b)})}
 /* ---------- charts ---------- */
 function hbars(items,o){o=o||{};if(!items.length)return '<div class="small">No data.</div>';
@@ -240,7 +242,7 @@ var BLK=['1 Asia early','2 Asia late','3 London','4 US pre-open (data)','5 NY op
 /* ---------- pages ---------- */
 function head(title,sub,ctrl){return '<div class="top"><div><h1>'+esc(title)+'</h1><div class="sub">'+sub+'</div></div><div class="ctrl">'+ctrl+'</div></div>'}
 function controls(){var r=S.range;return '<div class="seg" role="group" aria-label="Unit"><button data-u="R" class="'+(S.unit==='R'?'on':'')+'">R</button><button data-u="$" class="'+(S.unit==='$'?'on':'')+'">$ (1 NQ)</button></div>'+
- '<div class="seg" role="group" aria-label="Period"><button data-r="all" class="'+(r==='all'?'on':'')+'">All</button><button data-r="6m" class="'+(r==='6m'?'on':'')+'">6 months</button><button data-r="3m" class="'+(r==='3m'?'on':'')+'">3 months</button></div>'+
+ '<div class="seg" role="group" aria-label="Period"><button data-r="all" class="'+(r==='all'?'on':'')+'">All</button><button data-r="dev" class="'+(r==='dev'?'on':'')+'" title="Dec 2024 – May 2025, same period as the market map">Dev Dec24–May25</button><button data-r="conf" class="'+(r==='conf'?'on':'')+'" title="Jun 2025 onwards: kept for confirmation">Jun25 →</button><button data-r="6m" class="'+(r==='6m'?'on':'')+'">6 months</button><button data-r="3m" class="'+(r==='3m'?'on':'')+'">3 months</button></div>'+
  '<input class="date" type="date" id="from" aria-label="From" value="'+esc(S.from)+'"><input class="date" type="date" id="to" aria-label="To" value="'+esc(S.to)+'">'}
 function gatesCard(s,all){var m=months(all);function chip(ok,t){return '<span class="pill '+(ok?'g':'r')+'">'+esc(t)+'</span> '}
  return '<div class="card"><h3>Evidence gates <small>draft thresholds, to be fixed in the 2 Dec session</small></h3><div style="display:flex;flex-wrap:wrap;gap:6px 4px">'+
@@ -468,7 +470,7 @@ document.addEventListener('click',function(e){
  if(t.dataset.mo){var m=S.month;if(t.dataset.mo==='0'){S.month=null}else{var y=+m.slice(0,4),mo=+m.slice(5)-1+ +t.dataset.mo;var d=new Date(Date.UTC(y,mo,1));S.month=iso(d).slice(0,7)}return render()}
  if(t.dataset.jump){S.page='journal';S.jn=400;render();var n=document.getElementById('n-'+t.dataset.jump);if(n){n.scrollIntoView({block:'center'})}return}
  if(t.id==='more'){S.jn+=25;return render()}
- if(t.id==='theme'){var r=document.documentElement,dark=getComputedStyle(r).colorScheme.indexOf('dark')>=0;r.setAttribute('data-theme',dark?'light':'dark');return}
+ if(t.id==='theme'){var m=document.documentElement.getAttribute('data-mode')==='dark'?'light':'dark';document.documentElement.setAttribute('data-mode',m);ls('apexMode',m);return}
  if(t.id==='adddec'){var v=($('#newdec').value||'').trim();if(!v)return;var mine=[];try{mine=JSON.parse(ls('apexj:decisions')||'[]')}catch(x){}mine.push([iso(new Date()),v]);ls('apexj:decisions',JSON.stringify(mine));return render()}
 });
 document.addEventListener('input',function(e){var t=e.target;
