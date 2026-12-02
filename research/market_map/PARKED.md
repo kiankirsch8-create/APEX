@@ -20,3 +20,5 @@ Negative in both halves: 23. Expected from random half labels: mean 25.6 (95th p
 ## 2026-12-02 (Kian's call): also parked CREAMER_1_continuation and all WILLIAMS_1 variants (incl. controls).
 ## Valentini now = same rule sets over both blocks (batch12_dev + batch12) under one id; G4-extension files replaced.
 ## Blocker/size-up scan (n>=50 / >=100 per slice, >=20/>=30 per block, both blocks same sign, t<=-1.5 / >=2): 32 testable slices, 1 blocker candidate (V1 DeltaPrint NY open), 0 size-up. Chance level 1.35 / 0.75 => nothing beyond chance.
+
+## 2026-12-02 later: Kian: keep all WILLIAMS_1 active (unparked). Still parked: V8, V7 IVB pullback, V7 IVB no filter, CREAMER_1_continuation.
