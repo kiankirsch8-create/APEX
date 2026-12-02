@@ -16,3 +16,7 @@ Parked variants can return later (new data, new hypothesis). Data stays in trade
 ## Slice scan result (same day)
 Strategies with n >= 100: 11. Slices (block, weekday, event day, 30-min range, ADR, gap) with >= 15 trades in each half: 120.
 Negative in both halves: 23. Expected from random half labels: mean 25.6 (95th pct 29). => nothing beyond chance; 20 of 23 are V8 (parked, loses everywhere).
+
+## 2026-12-02 (Kian's call): also parked CREAMER_1_continuation and all WILLIAMS_1 variants (incl. controls).
+## Valentini now = same rule sets over both blocks (batch12_dev + batch12) under one id; G4-extension files replaced.
+## Blocker/size-up scan (n>=50 / >=100 per slice, >=20/>=30 per block, both blocks same sign, t<=-1.5 / >=2): 32 testable slices, 1 blocker candidate (V1 DeltaPrint NY open), 0 size-up. Chance level 1.35 / 0.75 => nothing beyond chance.
